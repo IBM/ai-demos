@@ -1,0 +1,45 @@
+---
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  annotations:
+    modelFormat: vLLM
+    opendatahub.io/model-type: generative
+    openshift.io/display-name: granite4-8b
+    security.opendatahub.io/enable-auth: "false"
+    serving.kserve.io/deploymentMode: Standard
+  labels:
+    opendatahub.io/dashboard: "true"
+    networking.kserve.io/visibility: exposed
+  name: granite4-8b
+spec:
+  predictor:
+    model:
+      modelFormat:
+        name: vLLM
+      args:
+      - --max-model-len=16000
+      - --dtype=bfloat16
+      - --enable-auto-tool-choice
+      - --tool-call-parser=qwen3_coder
+      - '--default-chat-template-kwargs={"enable_thinking": false}'
+      - --gpu-memory-utilization=0.2
+      - --served-model-name=granite4-8b
+      env:
+      - name: VLLM_CPU_KVCACHE_SPACE
+        value: "4"
+      - name: VLLM_CPU_OMP_THREADS_BIND
+        value: auto
+      - name: HF_HUB_OFFLINE
+        value: "0"
+      protocolVersion: v2
+      resources:
+        limits:
+          cpu: "32"
+          memory: 48Gi
+        requests:
+          cpu: "32"
+          memory: 48Gi
+      runtime: vllm-cpu-runtime
+      storageUri: hf://ibm-granite/granite-4.2-8b
+    timeout: 600
