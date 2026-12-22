@@ -660,7 +660,9 @@ def derive_input_name_mapping(
         internal = meta.get("name")
         if internal is None:
             return {}
-        items.append((str(internal), meta.get("columnIndex")))
+        # TrustyAI uses "columnIndex" in older versions and "index" in newer ones.
+        column_index = meta.get("columnIndex") if meta.get("columnIndex") is not None else meta.get("index")
+        items.append((str(internal), column_index))
 
     header_set = set(csv_headers)
 

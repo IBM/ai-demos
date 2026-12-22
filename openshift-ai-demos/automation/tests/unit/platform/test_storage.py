@@ -146,7 +146,9 @@ class TestCopyFilesToPvc:
             {"/dest/a/model.onnx": f1, "/dest/b/config.pbtxt": f2},
         )
 
-        cp_dests = [c[-1].split(":")[-1] for c in captured if c[:2] == ["oc", "cp"]]
+        cp_cmds = [c for c in captured if c[:2] == ["oc", "cp"]]
+        assert all("--no-preserve" in cmd for cmd in cp_cmds)
+        cp_dests = [c[-1].split(":")[-1] for c in cp_cmds]
         assert "/dest/a/model.onnx" in cp_dests
         assert "/dest/b/config.pbtxt" in cp_dests
 

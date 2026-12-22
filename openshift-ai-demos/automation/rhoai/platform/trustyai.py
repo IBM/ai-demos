@@ -306,19 +306,32 @@ def resolve_and_apply_name_mapping(
             log.info("No safe input name mapping could be derived for '%s' — "
                      "leaving original feature names", model_id)
 
-    # --- outputs (identity from pbtxt names, else from the response schema) ---
-    output_mapping = dict(explicit_outputs)
-    if not output_mapping:
+    # --- outputs (map schema output names like 'predict-0' -> target names like 'predict') ---
+    output_mapping: dict[str, str] = {}
+    if explicit_outputs:
+        output_mapping = dict(explicit_outputs)
+    elif pbtxt_output_names or not explicit_inputs:
+        out_items = _model_info().get("data", {}).get("outputSchema", {}).get("items", {})
+        schema_names = [
+            str(meta["name"]) for meta in out_items.values() if meta.get("name") is not None
+        ] or list(out_items.keys())
         names = list(pbtxt_output_names or [])
-        if not names:
-            out_items = _model_info().get("data", {}).get("outputSchema", {}).get("items", {})
-            names = [
-                str(meta["name"]) for meta in out_items.values() if meta.get("name") is not None
-            ]
-        output_mapping = {name: name for name in names}
+        if names:
+            for name in names:
+                if name in schema_names:
+                    output_mapping[name] = name
+                elif f"{name}-0" in schema_names:
+                    output_mapping[f"{name}-0"] = name
+                elif len(names) == 1 and len(schema_names) == 1:
+                    output_mapping[schema_names[0]] = name
+                elif not schema_names:
+                    output_mapping[name] = name
+        elif schema_names:
+            output_mapping = {name: name for name in schema_names}
+
         if output_mapping:
             log.info("Defaulting output name mapping for '%s' to model output names: %s",
-                     model_id, ", ".join(output_mapping))
+                     model_id, ", ".join(f"{k}→{v}" for k, v in output_mapping.items()))
 
     if input_mapping or output_mapping:
         trustyai_client.apply_name_mapping(

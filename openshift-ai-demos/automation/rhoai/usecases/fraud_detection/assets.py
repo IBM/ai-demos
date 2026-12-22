@@ -284,6 +284,7 @@ def render_curl_command(infer_url: str, payload: dict[str, Any]) -> str:
     body = json.dumps(payload, separators=(",", ":"))
     return (
         f"curl -sk -X POST {infer_url}"
+        f" -H \"Authorization: Bearer $(oc whoami -t)\""
         f" -H 'Content-Type: application/json'"
         f" -d '{body}'"
     )
@@ -298,6 +299,7 @@ def render_curl_command_file(infer_url: str, request_path: Path) -> str:
     return (
         f"curl -sk -X POST \\\n"
         f"  {infer_url} \\\n"
+        f"  -H \"Authorization: Bearer $(oc whoami -t)\" \\\n"
         f"  -H 'Content-Type: application/json' \\\n"
         f"  -d @{request_path}"
     )

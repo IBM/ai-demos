@@ -60,7 +60,6 @@ Deploying an actual model needs both.
 
 ```bash
 git clone https://github.com/IBM/ai-demos.git && cd ai-demos
-git checkout rhoai-automation
 
 python3 -m venv .venv
 source .venv/bin/activate

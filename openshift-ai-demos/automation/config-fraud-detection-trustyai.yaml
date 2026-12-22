@@ -10,13 +10,12 @@
 repo_root: /path/to/ai-demos/openshift-ai-demos
 
 operator:
-  channel: stable-3.5
+  channel: stable-3.6
 
 # DSC components to enable during platform setup.
 # trustyai is required for bias monitoring.
 components:
   - dashboard
-  - workbenches
   - kserve
   - trustyai
 
@@ -30,12 +29,11 @@ deployment:
 
   # Dataset mode: inference_dataset is the single source of truth.
   models:
-    - name: upi-fraud-detection
+    - name:  upi-fraud-detection
       model_path:  /path/to/model.onnx
       pvc_name:    my-fraud-model-pvc   # optional; defaults to <name>-pvc
       pvc_size:    1Gi
-      inference_dataset: /path/to/ai-demos/openshift-ai-demos/automation/rhoai/usecases/fraud_detection/inputs/training/csv/batch_01.csv
-
+      inference_dataset: /path/to/ai-demos/inputs/training/csv/batch_01.csv
       bias_monitoring:
         # Observations are generated from inference_dataset, batched by size.
         observations:

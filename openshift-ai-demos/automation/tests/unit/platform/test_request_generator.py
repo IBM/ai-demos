@@ -698,6 +698,14 @@ def _items(*specs: tuple[str, str, int]) -> dict[str, dict]:
     }
 
 
+def _items_new_schema(*specs: tuple[str, str, int]) -> dict[str, dict]:
+    """Like _items but uses the newer TrustyAI 'index' key instead of 'columnIndex'."""
+    return {
+        display: {"name": internal, "type": "UNKNOWN", "index": idx}
+        for display, internal, idx in specs
+    }
+
+
 class TestDeriveInputNameMapping:
     def test_scalar_tensors_with_identical_names_map_by_identity(self) -> None:
         """Multi-scalar model whose feature names already equal the CSV headers."""
@@ -771,6 +779,31 @@ class TestDeriveInputNameMapping:
 
     def test_no_schema_items_returns_empty(self) -> None:
         assert derive_input_name_mapping(["a", "b"], {}, num_input_tensors=1) == {}
+
+
+class TestDeriveInputNameMappingNewSchema:
+    """Same derivation logic works when TrustyAI returns 'index' instead of 'columnIndex'."""
+
+    def test_flat_tensor_maps_by_index_key(self) -> None:
+        headers = ["num_children", "income", "is_male"]
+        items = _items_new_schema(
+            ("customer_data_input-0", "customer_data_input-0", 0),
+            ("customer_data_input-1", "customer_data_input-1", 1),
+            ("customer_data_input-2", "customer_data_input-2", 2),
+        )
+        assert derive_input_name_mapping(headers, items, num_input_tensors=1) == {
+            "customer_data_input-0": "Num Children",
+            "customer_data_input-1": "Income",
+            "customer_data_input-2": "Is Male",
+        }
+
+    def test_name_match_still_works_without_index(self) -> None:
+        """Schema items whose names already match CSV headers need no index key."""
+        headers = ["age", "income", "is_male"]
+        items = _items_new_schema(("age", "age", 0), ("income", "income", 1), ("is_male", "is_male", 2))
+        assert derive_input_name_mapping(headers, items, num_input_tensors=3) == {
+            "age": "Age", "income": "Income", "is_male": "Is Male",
+        }
 
 
 # ---------------------------------------------------------------------------

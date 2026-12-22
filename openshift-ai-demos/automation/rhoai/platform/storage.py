@@ -219,7 +219,13 @@ def _oc_cp(local_path: Path, namespace: str, pod_name: str, pod_dest: str) -> No
         )
 
     cp_result = subprocess.run(
-        ["oc", "cp", str(local_path), f"{namespace}/{pod_name}:{pod_dest}"],
+        [
+            "oc",
+            "cp",
+            "--no-preserve",
+            str(local_path),
+            f"{namespace}/{pod_name}:{pod_dest}",
+        ],
         capture_output=True,
         text=True,
     )

@@ -463,8 +463,13 @@ class TestResolveAndApplyNameMapping:
         assert result == ({}, {"label": "label"})
 
     def test_defaults_outputs_from_pbtxt_identity(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        """No explicit outputs → identity mapping from pbtxt names; no /info fetch."""
-        get_info = MagicMock()
+        """No explicit outputs → mapping from schema suffixed output names to pbtxt names."""
+        get_info = MagicMock(return_value={
+            "data": {"outputSchema": {"items": {
+                "probabilities-0": {"name": "probabilities-0", "columnIndex": 0},
+                "label-0": {"name": "label-0", "columnIndex": 1},
+            }}}
+        })
         apply    = MagicMock()
         monkeypatch.setattr("rhoai.platform.trustyai_client.get_model_info", get_info)
         monkeypatch.setattr("rhoai.platform.trustyai_client.apply_name_mapping", apply)
@@ -475,12 +480,36 @@ class TestResolveAndApplyNameMapping:
             csv_headers=None, num_input_tensors=1,
             pbtxt_output_names=["probabilities", "label"],
         )
-        get_info.assert_not_called()
+        get_info.assert_called_once()
         apply.assert_called_once_with(
             "http://ta", "tok", "m",
-            {}, {"probabilities": "probabilities", "label": "label"},
+            {}, {"probabilities-0": "probabilities", "label-0": "label"},
         )
-        assert result == ({}, {"probabilities": "probabilities", "label": "label"})
+        assert result == ({}, {"probabilities-0": "probabilities", "label-0": "label"})
+
+    def test_defaults_outputs_maps_predict_0_to_predict(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Output tensor 'predict' with TrustyAI schema 'predict-0' maps to 'predict'."""
+        get_info = MagicMock(return_value={
+            "data": {"outputSchema": {"items": {
+                "predict-0": {"name": "predict-0", "columnIndex": 0},
+            }}}
+        })
+        apply = MagicMock()
+        monkeypatch.setattr("rhoai.platform.trustyai_client.get_model_info", get_info)
+        monkeypatch.setattr("rhoai.platform.trustyai_client.apply_name_mapping", apply)
+
+        result = trustyai.resolve_and_apply_name_mapping(
+            "http://ta", "tok", "m",
+            explicit_inputs={}, explicit_outputs={},
+            csv_headers=None, num_input_tensors=1,
+            pbtxt_output_names=["predict"],
+        )
+        get_info.assert_called_once()
+        apply.assert_called_once_with(
+            "http://ta", "tok", "m",
+            {}, {"predict-0": "predict"},
+        )
+        assert result == ({}, {"predict-0": "predict"})
 
     def test_defaults_outputs_from_response_schema(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """No pbtxt → identity mapping from the response (outputSchema) names."""

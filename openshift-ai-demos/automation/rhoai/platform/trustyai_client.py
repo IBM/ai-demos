@@ -283,10 +283,10 @@ def compute_spd(
     return _post(route, token, "/metrics/group/fairness/spd", {
         "modelId": model_id,
         "protectedAttribute": protected_attribute,
-        "privilegedAttribute": {"type": "DOUBLE", "value": privileged_value},
-        "unprivilegedAttribute": {"type": "DOUBLE", "value": unprivileged_value},
+        "privilegedAttribute": privileged_value,
+        "unprivilegedAttribute": unprivileged_value,
         "outcomeName": outcome_name,
-        "favorableOutcome": {"type": "DOUBLE", "value": favorable_outcome},
+        "favorableOutcome": favorable_outcome,
         "batchSize": batch_size,
     })
 
@@ -314,10 +314,10 @@ def schedule_spd(
     response = _post(route, token, "/metrics/group/fairness/spd/request", {
         "modelId": model_id,
         "protectedAttribute": protected_attribute,
-        "privilegedAttribute": {"type": "DOUBLE", "value": privileged_value},
-        "unprivilegedAttribute": {"type": "DOUBLE", "value": unprivileged_value},
+        "privilegedAttribute": privileged_value,
+        "unprivilegedAttribute": unprivileged_value,
         "outcomeName": outcome_name,
-        "favorableOutcome": {"type": "DOUBLE", "value": favorable_outcome},
+        "favorableOutcome": favorable_outcome,
         "batchSize": batch_size,
     })
     # TrustyAI returns "requestId" in newer versions; fall back to "id" for older ones.

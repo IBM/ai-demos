@@ -1,7 +1,9 @@
 """KServe InferenceService and ServingRuntime capability."""
 
+import functools
 import json
 import logging
+import subprocess
 import time
 from collections.abc import Callable
 from contextlib import contextmanager
@@ -663,6 +665,7 @@ def verify_triton_inference(
     payload    = _load_request_payload(sample_request, input_name=input_name, datatype=datatype)
     curl_cmd  = (
         f"curl -sk -X POST {infer_url}"
+        f" -H \"Authorization: Bearer $(oc whoami -t)\""
         f" -H 'Content-Type: application/json'"
         f" -d '{json.dumps(payload, separators=(",", ":"))}'"
     )
@@ -701,8 +704,26 @@ class _ConnectionError(RuntimeError):
     """Raised when the HTTP call cannot reach the server (not an HTTP error)."""
 
 
+@functools.lru_cache(maxsize=1)
+def _bearer_token() -> str:
+    """Return the current ``oc`` user's token, or ``""`` if unavailable.
+
+    The model ISVC has ``security.opendatahub.io/enable-auth: "true"``, so
+    inference requests through the route must carry a bearer token.
+    """
+    try:
+        result = subprocess.run(
+            ["oc", "whoami", "-t"], capture_output=True, text=True, check=False
+        )
+    except OSError:
+        return ""
+    return result.stdout.strip() if result.returncode == 0 else ""
+
+
 def _http_post(url: str, body: dict[str, Any]) -> tuple[dict[str, Any], float, int]:
     """POST a JSON body to *url* and return (decoded response, elapsed seconds, status code).
+
+    Sends ``Authorization: Bearer <oc user token>`` when a token is available.
 
     Raises:
         _ConnectionError: On connection/timeout failure.
@@ -710,13 +731,16 @@ def _http_post(url: str, body: dict[str, Any]) -> tuple[dict[str, Any], float, i
     """
     http     = urllib3.PoolManager(num_pools=_POOL_CONNECTIONS, cert_reqs="CERT_NONE")
     encoded  = json.dumps(body).encode()
+    headers  = {"Content-Type": "application/json"}
+    if token := _bearer_token():
+        headers["Authorization"] = f"Bearer {token}"
     t_start  = time.monotonic()
     try:
         resp = http.request(
             "POST",
             url,
             body=encoded,
-            headers={"Content-Type": "application/json"},
+            headers=headers,
             timeout=_INFER_TIMEOUT,
         )
     except urllib3.exceptions.HTTPError as exc:

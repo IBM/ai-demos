@@ -575,7 +575,8 @@ def _configure_bias_monitoring(
 
         # Print the metric result on its own line after the ✔ / ✖ outcome.
         verdict = "outside bounds  \u26a0" if outside else "within bounds  \u2714"
-        _console.print(f"     SPD {spd_val:.4f}  \u2014  {verdict}")
+        spd_display = f"{spd_val:.4f}" if isinstance(spd_val, (int, float)) else "n/a"
+        _console.print(f"     SPD {spd_display}  \u2014  {verdict}")
 
         with step(f"Scheduling SPD monitor ({attr})"):
             trustyai_client.schedule_spd(route, token, model_id, **kwargs)
@@ -894,6 +895,10 @@ def deploy(config: dict[str, Any]) -> None:
                     pass
                 with sub_step(f"Components enabled: {component_str}"):
                     pass
+
+        # The workload namespace may differ from the platform namespace and is not
+        # created by platform preparation — ensure it exists before applying anything.
+        prepare.validate_namespace(namespace)
 
         # 4 — S3 credentials (applied once if any model uses an S3 URI).
         # Models using model_path/config_path derive a pvc:// URI at deploy time —

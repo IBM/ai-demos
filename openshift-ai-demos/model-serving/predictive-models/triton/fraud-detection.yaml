@@ -10,6 +10,7 @@ kind: InferenceService
 metadata:
   annotations:
     openshift.io/display-name: fraud-detection
+    security.opendatahub.io/enable-auth: "true"
     serving.kserve.io/deploymentMode: RawDeployment
   labels:
     opendatahub.io/dashboard: "true"

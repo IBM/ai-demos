@@ -286,7 +286,9 @@ class TestComputeSpd:
             )
         body = mock_post.call_args[1]["json"]
         assert body["protectedAttribute"] == "gender"
-        assert body["privilegedAttribute"] == {"type": "DOUBLE", "value": 1.0}
+        assert body["privilegedAttribute"] == 1.0
+        assert body["unprivilegedAttribute"] == 0.0
+        assert body["favorableOutcome"] == 0.0
         assert body["batchSize"] == 1000
 
 
