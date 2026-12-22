@@ -300,7 +300,7 @@ def chat():
         
     except Exception as e:
         logger.exception(f"❌ Error in chat endpoint: {e}")
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'An internal error occurred while processing your message'}), 500
 
 @app.route('/api/upload/rag', methods=['POST'])
 def upload_rag_document():
@@ -361,7 +361,7 @@ def upload_rag_document():
         
     except Exception as e:
         logger.exception(f"❌ Error uploading RAG document: {e}")
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'An internal error occurred while uploading the document'}), 500
 
 @app.route('/api/status', methods=['GET'])
 def status():
@@ -384,7 +384,7 @@ def status():
         })
     except Exception as e:
         logger.error(f"❌ Error checking status: {e}")
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'An internal error occurred while checking status'}), 500
 
 @app.route('/api/files', methods=['GET'])
 def list_files():
@@ -439,7 +439,7 @@ def clear_session():
         })
     except Exception as e:
         logger.error(f"❌ Error clearing session: {e}")
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'An internal error occurred while clearing the session'}), 500
 
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 8080))
