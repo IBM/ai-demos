@@ -98,3 +98,4 @@ If the demo project is no longer needed, delete the workbench and then delete
 the data science project from the OpenShift AI dashboard. Deleting persistent
 storage permanently removes files stored only on that volume, so copy any
 notebooks you want to keep before deleting it.
+
