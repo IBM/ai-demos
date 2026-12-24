@@ -51,6 +51,14 @@ oc apply -f shared/s3-secret.yaml
 
 ## Available Demos
 
+### Jupyter Notebook
+
+Create a data science project and Jupyter workbench, run and modify a sample notebook, and stop the workbench.
+
+[→ Explore Jupyter Notebook](jupyter-notebook/)
+
+---
+
 ### Model Serving
 Deploy and serve AI models using KServe on Red Hat OpenShift AI.
 
